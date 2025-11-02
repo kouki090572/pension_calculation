@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>老後資金シミュレーター（A-B-C-D）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>老後に必要なお金を考えてみましょう</h1>
+      <p>（A→B→C→D）単位はすべて「万円」です。</p>
+      <a href="https://nenkin-shisan.mhlw.go.jp/">年金受給を知りたい方はこちらから</a>
+    </header>
+
+    <!-- 入力 -->
+    <section class="card">
+      <h2 class="card-title">入力</h2>
+      <div class="grid">
+        <div class="group">
+          <label for="wantPerMonth">A：老後、月にいくらで暮らしたい？</label>
+          <div class="input-wrap">
+            <input id="wantPerMonth" type="number" min="0" step="1" value="25" />
+            <span class="unit">万円 / 月</span>
+          </div>
+          <small class="hint">例：月25万円で暮らしたい → 25</small>
+        </div>
+
+        <div class="group">
+          <label for="years">老後期間（年）</label>
+          <div class="input-wrap">
+            <input id="years" type="number" min="1" step="1" value="30" />
+            <span class="unit">年</span>
+          </div>
+          <small class="hint">紙面は30年を想定。変更可。</small>
+        </div>
+
+        <div class="group">
+          <label for="pensionPerMonth">C：見込まれる年金受給額（月）</label>
+          <div class="input-wrap">
+            <input id="pensionPerMonth" type="number" min="0" step="1" value="15" />
+            <span class="unit">万円 / 月</span>
+          </div>
+          <small class="hint">世帯の手取り見込み（月額・万円）。</small>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="calcBtn" class="btn primary">計算する</button>
+        <button id="resetBtn" class="btn">リセット</button>
+      </div>
+      <p id="err" class="error" hidden>数値を正しく入力してください。</p>
+    </section>
+
+    <!-- 結果（A, B, C, D） -->
+    <section id="results" class="card" hidden>
+      <h2 class="card-title">結果</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-top">A：月の希望生活費</div>
+          <div id="kpiA" class="kpi-val">-</div>
+          <div id="kpiAyen" class="kpi-sub">-</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-top">B：老後に必要なお金</div>
+          <div id="kpiB" class="kpi-val">-</div>
+          <div id="kpiByen" class="kpi-sub">-</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-top">C：見込まれる年金総額</div>
+          <div id="kpiC" class="kpi-val">-</div>
+          <div id="kpiCyen" class="kpi-sub">-</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-top">D：本当に準備すべき老後資金</div>
+          <div id="kpiD" class="kpi-val emphasis">-</div>
+          <div id="kpiDyen" class="kpi-sub">-</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div>式：<code>B = A × 12ヶ月 × 年数</code>、<code>D = B − C × 12ヶ月 × 年数</code></div>
+        <div class="note">※インフレや為替は未考慮。就労継続も仮定していません。</div>
+      </div>
+    </section>
+
+    <!-- 準備プラン（任意） -->
+    <section id="plan" class="card" hidden>
+      <h2 class="card-title">準備プラン（任意）</h2>
+      <p class="muted">D（不足額）を、退職までに積み立てる場合の「毎月いくら？」を試算。</p>
+
+      <div class="grid">
+        <div class="group">
+          <label for="yearsToRetire">退職までの年数</label>
+          <div class="input-wrap">
+            <input id="yearsToRetire" type="number" min="1" step="1" value="20" />
+            <span class="unit">年</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <label for="expReturn">想定利回り（インフレ控除後）</label>
+          <div class="input-wrap">
+            <input id="expReturn" type="number" min="0" step="0.1" value="3.0" />
+            <span class="unit">% / 年</span>
+          </div>
+          <small class="hint">実質利回り。わからなければ 3% 前後。</small>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="calcSaving" class="btn primary">毎月の必要積立額を計算</button>
+      </div>
+
+      <div id="savingBox" class="saving" hidden>
+        <div class="saving-row">
+          <div class="saving-label">目標額（不足D）</div>
+          <div id="svTarget" class="saving-val">-</div>
+        </div>
+        <div class="saving-row">
+          <div class="saving-label">必要な毎月の積立額</div>
+          <div id="svPerMonth" class="saving-val emphasis">-</div>
+        </div>
+        <div class="note">式：<code>毎月積立 = 目標 × r_m / ((1+r_m)^{n} − 1)</code>（r_m=年利/12、n=月数）</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <small>© 老後資金シミュレーター — 学習用の簡易計算です。実際の制度・税・インフレ等は別途考慮が必要です。</small>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
